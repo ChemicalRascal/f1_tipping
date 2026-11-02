@@ -10,7 +10,6 @@ using Quartz;
 using CrystalQuartz.AspNetCore;
 using F1Tipping.Jobs;
 using NLog.Web;
-using FluffySpoon.AspNet.EncryptWeMust;
 
 namespace F1Tipping;
 
@@ -86,21 +85,7 @@ public class Program
         }).AddRoles<IdentityRole<Guid>>()
           .AddEntityFrameworkStores<AppDbContext>();
 
-        var certConfig = config.GetSection("Cert").Get<Cert>();
-        // Offloading cert management to FluffySpoon's EncryptWeMust, which uses Let's Encrypt
-        if (certConfig is not null)
-        {
-            builder.Services.AddFluffySpoonLetsEncrypt(new()
-            {
-                Email = certConfig.Email,
-                UseStaging = false,
-                Domains = certConfig.Domains,
-                TimeAfterIssueDateBeforeRenewal = TimeSpan.FromDays(certConfig.DaysAfterIssueToRenew),
-                CertificateSigningRequest = new()
-                {
-                },
-            });
-        }
+        builder.Services.AddLettuceEncrypt();
 
         var app = builder.Build();
 
